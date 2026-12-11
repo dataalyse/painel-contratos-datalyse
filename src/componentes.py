@@ -29,7 +29,7 @@ NEUTRO = "#9C98B8"      # aguardando atesto / neutro
 ROXO_CLARO = "#EEEBFF"
 
 # Sombra roxa fixa que destaca os cartões (KPI, gráficos, tabelas e barra de filtros)
-SOMBRA = "0 10px 26px rgba(79, 62, 247, 0.30), 0 3px 8px rgba(79, 62, 247, 0.20)"
+SOMBRA = "0 10px 24px rgba(79, 62, 247, 0.50), 0 3px 8px rgba(79, 62, 247, 0.35)"
 
 CORES_AGING = {
     "A vencer": "#F7DA9B",
