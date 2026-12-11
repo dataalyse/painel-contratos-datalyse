@@ -186,6 +186,7 @@ div[class*="st-key-card"] {{
   box-shadow: {SOMBRA}; transition: box-shadow .2s ease;
 }}
 div[class*="st-key-card"]:hover {{ box-shadow: {SOMBRA_HOVER}; }}
+.st-key-dl_idioma {{ display: none !important; }}
 .stMarkdown p.dl-card-titulo {{ font-weight: 600; font-size: 14px !important; color: {NAVY}; margin: 0 !important; line-height: 1.3; }}
 .stMarkdown p.dl-card-sub {{ font-size: 12px !important; color: {TEXTO_2}; margin: 2px 0 2px 0 !important; line-height: 1.35; }}
 div[class*="st-key-card"] [data-testid="stVerticalBlock"] {{ gap: 0.35rem; }}
@@ -283,6 +284,30 @@ table.dl-tabela tr.total td {{ background: {ROXO_CLARO} !important; font-weight:
 
 def injetar_css() -> None:
     st.markdown(CSS, unsafe_allow_html=True)
+    fixar_idioma()
+
+
+# O Streamlit marca a página como inglês (<html lang="en">). O Chrome então oferece
+# "traduzir" para português e estraga textos como "R$ 40,4 mi" (vira "milhões") e
+# "Data-base" (vira "Banco de dados"). Marcamos a página como pt-BR e pedimos sem tradução.
+_JS_IDIOMA = """<script>
+(function () {
+  const h = document.documentElement;
+  h.lang = "pt-BR";
+  h.setAttribute("translate", "no");
+  h.classList.add("notranslate");
+  if (!document.querySelector('meta[name="google"]')) {
+    const m = document.createElement("meta");
+    m.name = "google"; m.content = "notranslate";
+    document.head.appendChild(m);
+  }
+})();
+</script>"""
+
+
+def fixar_idioma() -> None:
+    with st.container(key="dl_idioma"):
+        st.html(_JS_IDIOMA, unsafe_allow_javascript=True)
 
 
 @lru_cache(maxsize=None)
