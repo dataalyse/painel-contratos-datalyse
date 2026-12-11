@@ -45,7 +45,7 @@ Faixa horizontal logo abaixo do cabeçalho, no estilo dos slicers do Power BI:
 | ④ | KPI **Atrasado** | Valor em vermelho-rosado + "em X notas" |
 | ⑤ | **Faturado x Recebido por mês** | Colunas agrupadas (Faturado roxo, Recebido verde-azulado) + linha de % recebido acumulado no eixo secundário |
 | ⑥ | **Para onde vai o faturamento** | Barra 100% empilhada ou cascata: Faturado → Glosas → Retenções → Recebido → A receber |
-| ⑦ | **Faturamento por empresa** | Barras horizontais com valor e % do total |
+| ⑦ | **Faturamento por empresa** | Pizza com % na fatia; legenda com valor e % do total (alterado de barras a pedido, 11/12/2026) |
 | ⑧ | **Precisa de atenção** | Até 5 itens: maiores atrasos (órgão, valor, dias) e contratos vencendo em até 90 dias |
 
 ## Página 2 · Contratos

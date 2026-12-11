@@ -42,7 +42,7 @@ As medidas básicas estão em `05_POWER_BI.md`. As medidas extras usadas aqui es
 | ④ | KPI Atrasado | Cartão (novo) com barra de destaque | `[Atrasado]`; referência: `[Notas Atrasadas]`, `DIVIDE([Atrasado],[A Receber])` |
 | ⑤ | Faturado x Recebido por mês | Gráfico de linhas e colunas agrupadas | Eixo `dCalendario[Mes_Ano]`; colunas `[Receita Bruta]` (roxo) e `[Recebido]` (verde-azulado); linha `[% Recebido Acumulado]` |
 | ⑥ | Para onde vai o faturamento | Gráfico de barras 100% empilhadas | Valores `[Glosas]`, `[Retenções]`, `[Recebido]`, `[A Receber]` (somam o `[Valor Medido]`) + cartão de várias linhas com os valores |
-| ⑦ | Faturamento por empresa | Gráfico de barras agrupadas | Eixo `dEmpresas[Empresa]`; valor `[Receita Bruta]`; rótulo de dados com `[% do Faturado]`; cor por empresa |
+| ⑦ | Faturamento por empresa | Gráfico de pizza | Legenda `dEmpresas[Empresa]`; valores `[Receita Bruta]`; rótulos de detalhe "Percentual do total" dentro da fatia; legenda à direita; cor fixa por empresa (3 fatias) |
 | ⑧ | Precisa de atenção | Tabela com filtro Top N | (a) `dContratos[Orgao_Contratante]`, `[Atrasado]`, `[Maior Atraso Dias]`, filtro Top 3 por `[Atrasado]`; (b) contratos com `Status_Contrato = "Vence em até 90 dias"` |
 
 ## Página 2 · Contratos

@@ -106,23 +106,35 @@ def destino_faturamento(partes: dict[str, float]) -> go.Figure | None:
 
 
 def faturamento_por_empresa(df: pd.DataFrame) -> go.Figure | None:
-    # Power BI: Gráfico de barras agrupadas | eixo: dEmpresas[Empresa] | valores: [Receita Bruta]
-    #           | cores fixas por empresa | rótulo: valor e % do total geral
+    # Power BI: Gráfico de pizza | legenda: dEmpresas[Empresa] | valores: [Receita Bruta]
+    #           | cores fixas por empresa | rótulos de detalhe: "Percentual do total"
+    #           (3 empresas = 3 fatias, dentro do limite de 4 fatias para pizza)
     if df is None or df.empty or not df["Faturado"].sum():
         return None
-    df = df.sort_values("Faturado")
+    df = df.sort_values("Faturado", ascending=False)
     total = df["Faturado"].sum()
-    rotulos = [f"{c.fmt_moeda_curta(v)} · {c.fmt_pct(v / total)}" for v in df["Faturado"]]
-    fig = go.Figure(go.Bar(
-        y=df["Rotulo"], x=df["Faturado"], orientation="h",
-        marker_color=[c.CORES_EMPRESA.get(e, c.ROXO) for e in df["ID_Empresa"]],
-        text=rotulos, textposition="outside", cliponaxis=False, textfont=dict(color=c.NAVY, size=12),
-        customdata=[c.fmt_moeda(v) for v in df["Faturado"]],
-        hovertemplate="<b>%{y}</b><br>Faturado: %{customdata}<extra></extra>",
+    pcts = [v / total for v in df["Faturado"]]
+    fig = go.Figure(go.Pie(
+        labels=[f"{r}<br><span style='color:{c.TEXTO_2}'>{c.fmt_moeda_curta(v)} · {c.fmt_pct(p)}</span>"
+                for r, v, p in zip(df["Rotulo"], df["Faturado"], pcts)],
+        values=df["Faturado"], sort=False, direction="clockwise", rotation=90,
+        domain=dict(x=[0.0, 0.46], y=[0, 1]),
+        marker=dict(colors=[c.CORES_EMPRESA.get(e, c.ROXO) for e in df["ID_Empresa"]],
+                    line=dict(color="white", width=3)),
+        text=[c.fmt_pct(p) for p in pcts], textinfo="text", textposition="inside",
+        insidetextorientation="horizontal", textfont=dict(family=FONTE, size=13, color="white"),
+        customdata=[[r, c.fmt_moeda(v), c.fmt_pct(p)] for r, v, p in zip(df["Rotulo"], df["Faturado"], pcts)],
+        hovertemplate="<b>%{customdata[0][0]}</b><br>Faturado: %{customdata[0][1]}<br>"
+                      "%{customdata[0][2]} do total<extra></extra>",
     ))
-    _base(fig, max(150, 58 * len(df)), legenda=False)
-    fig.update_xaxes(visible=False, range=[0, df["Faturado"].max() * 1.45])
-    fig.update_yaxes(showgrid=False, tickfont=dict(color=c.NAVY, size=12))
+    _base(fig, 230, legenda=True)
+    fig.update_layout(
+        margin=dict(l=8, r=8, t=8, b=8),
+        legend=dict(orientation="v", x=0.52, xanchor="left", y=0.5, yanchor="middle",
+                    font=dict(size=12, color=c.NAVY), itemclick=False, itemdoubleclick=False,
+                    tracegroupgap=10),
+        uniformtext=dict(minsize=10, mode="hide"),
+    )
     return fig
 
 

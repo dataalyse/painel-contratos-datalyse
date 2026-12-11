@@ -28,9 +28,8 @@ VERMELHO = "#E0447C"    # atrasado / glosa / negativo
 NEUTRO = "#9C98B8"      # aguardando atesto / neutro
 ROXO_CLARO = "#EEEBFF"
 
-# Sombra roxa clara dos cartões (KPI, gráficos e tabelas), um pouco mais forte ao passar o mouse
-SOMBRA = "0 6px 20px rgba(79, 62, 247, 0.16), 0 2px 5px rgba(79, 62, 247, 0.10)"
-SOMBRA_HOVER = "0 10px 30px rgba(79, 62, 247, 0.26), 0 3px 8px rgba(79, 62, 247, 0.12)"
+# Sombra roxa fixa que destaca os cartões (KPI, gráficos, tabelas e barra de filtros)
+SOMBRA = "0 10px 26px rgba(79, 62, 247, 0.30), 0 3px 8px rgba(79, 62, 247, 0.20)"
 
 CORES_AGING = {
     "A vencer": "#F7DA9B",
@@ -176,6 +175,7 @@ html, body, [data-testid="stAppViewContainer"], .stMarkdown, button, input, text
 .dl-linha {{ height: 3px; background: linear-gradient(90deg, #4F3EF7 0%, #D92484 100%); border-radius: 0 0 3px 3px; margin-bottom: 2px; }}
 
 /* Navegação (abas) */
+.st-key-pagina {{ margin-top: 12px; }}
 .st-key-pagina [data-testid="stButtonGroup"] {{ gap: 4px; }}
 .st-key-pagina button {{ border-radius: 8px !important; font-weight: 600; font-size: 13px; padding: 4px 16px; }}
 
@@ -183,9 +183,8 @@ html, body, [data-testid="stAppViewContainer"], .stMarkdown, button, input, text
 div[class*="st-key-card"] {{
   background: {BRANCO}; border: 1px solid {BORDA} !important; border-radius: 12px !important;
   padding: 14px 16px 10px 16px !important;
-  box-shadow: {SOMBRA}; transition: box-shadow .2s ease;
+  box-shadow: {SOMBRA};
 }}
-div[class*="st-key-card"]:hover {{ box-shadow: {SOMBRA_HOVER}; }}
 .st-key-dl_idioma {{ display: none !important; }}
 .stMarkdown p.dl-card-titulo {{ font-weight: 600; font-size: 14px !important; color: {NAVY}; margin: 0 !important; line-height: 1.3; }}
 .stMarkdown p.dl-card-sub {{ font-size: 12px !important; color: {TEXTO_2}; margin: 2px 0 2px 0 !important; line-height: 1.35; }}
@@ -194,6 +193,7 @@ div[class*="st-key-card"] [data-testid="stVerticalBlock"] {{ gap: 0.35rem; }}
 /* Barra de filtros */
 .st-key-barra_filtros {{
   background: {BRANCO}; border: 1px solid {BORDA}; border-radius: 12px; padding: 8px 14px 10px 14px; gap: 0.4rem;
+  box-shadow: {SOMBRA};
 }}
 .st-key-barra_filtros [data-testid="stWidgetLabel"] {{ margin-bottom: 0; min-height: 1rem; }}
 .st-key-f_esfera [data-testid="stButtonGroup"], .st-key-f_cessao [data-testid="stButtonGroup"] {{ flex-wrap: nowrap; gap: 4px; }}
@@ -216,9 +216,17 @@ div[class*="st-key-chip_"] button:hover {{ border-color: {ROSA_MARCA}; color: {R
 .dl-kpi {{
   background: {BRANCO}; border: 1px solid {BORDA}; border-radius: 12px; padding: 14px 16px;
   height: 100%; min-height: 104px; box-sizing: border-box;
-  box-shadow: {SOMBRA}; transition: box-shadow .2s ease, transform .2s ease;
+  box-shadow: {SOMBRA};
 }}
-.dl-kpi:hover {{ box-shadow: {SOMBRA_HOVER}; transform: translateY(-1px); }}
+/* O cartão de KPI ocupa a altura toda da linha (todos do mesmo tamanho) e não invade o gráfico de baixo:
+   o Streamlit põe margin-bottom: -16px no bloco de markdown, o que fazia o cartão mais alto vazar. */
+[data-testid="stColumn"]:has(.dl-kpi) > [data-testid="stVerticalBlock"],
+[data-testid="stElementContainer"]:has(.dl-kpi),
+[data-testid="stMarkdown"]:has(.dl-kpi),
+[data-testid="stMarkdown"]:has(.dl-kpi) > div,
+[data-testid="stMarkdownContainer"]:has(> .dl-kpi) {{ height: 100%; }}
+[data-testid="stMarkdown"]:has(.dl-kpi) > div {{ align-items: stretch; }}
+[data-testid="stMarkdownContainer"]:has(> .dl-kpi) {{ margin-bottom: 0 !important; width: 100%; }}
 .dl-kpi.alerta {{ border-left: 4px solid var(--cor-alerta); }}
 .dl-kpi .rot {{ font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: {TEXTO_2}; font-weight: 600; }}
 .dl-kpi .val {{ font-family: 'Sora', sans-serif; font-weight: 800; font-size: 26px; color: {NAVY}; line-height: 1.25; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
