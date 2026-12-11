@@ -187,8 +187,15 @@ div[class*="st-key-card"] {{
 }}
 .st-key-dl_idioma {{ display: none !important; }}
 .stMarkdown p.dl-card-titulo {{ font-weight: 600; font-size: 14px !important; color: {NAVY}; margin: 0 !important; line-height: 1.3; }}
+.stMarkdown p.dl-subtitulo-interno {{ border-top: 1px solid {BORDA}; padding-top: 10px; margin-top: 6px !important; font-size: 13px !important; }}
 .stMarkdown p.dl-card-sub {{ font-size: 12px !important; color: {TEXTO_2}; margin: 2px 0 2px 0 !important; line-height: 1.35; }}
 div[class*="st-key-card"] [data-testid="stVerticalBlock"] {{ gap: 0.35rem; }}
+/* Cartões da mesma linha com a mesma altura: o cartão estica até a altura da coluna mais alta */
+[data-testid="stColumn"]:has(> [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"] > div[class*="st-key-card"]) > [data-testid="stVerticalBlock"] {{ height: 100%; }}
+[data-testid="stLayoutWrapper"]:has(> div[class*="st-key-card"]) {{ flex: 1 1 auto; }}
+/* Tabelas, legendas e notas não "vazam" do cartão: o Streamlit põe margin-bottom: -16px no markdown
+   (o título do cartão mantém o ajuste, para ficar colado ao gráfico) */
+div[class*="st-key-card"] [data-testid="stMarkdownContainer"]:not(:has(.dl-card-titulo)) {{ margin-bottom: 0 !important; }}
 
 /* Barra de filtros */
 .st-key-barra_filtros {{
@@ -406,13 +413,14 @@ def card_kpi(rotulo: str, valor: str, contexto: str = "", tipo: str = "normal", 
 # ---------------------------------------------------------------------------
 # Lista "Precisa de atenção"
 # ---------------------------------------------------------------------------
-def lista_atencao(itens: list[dict], vazio: str = "Nada pendente para os filtros selecionados.") -> None:
+def lista_atencao(itens: list[dict], vazio: str = "Nada pendente para os filtros selecionados.",
+                  limite: int = 5) -> None:
     """itens: dicts com cor, titulo, detalhe, valor e (opcional) valor_sub."""
     if not itens:
         st.markdown(f'<div class="dl-vazio">✓ {esc(vazio)}</div>', unsafe_allow_html=True)
         return
     linhas = []
-    for it in itens[:5]:
+    for it in itens[:limite]:
         sub = f'<small style="color:{it["cor"]}">{esc(it["valor_sub"])}</small>' if it.get("valor_sub") else ""
         linhas.append(
             f'<li><span class="ic" style="background:{it["cor"]}"></span>'

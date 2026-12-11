@@ -86,7 +86,7 @@ def render(ctx: Contexto) -> None:
             ]
             total = {k_: v for k_, v in valores.items()}
             total.update({"Contrato": "Total do grupo", "Margem_Operacional": m.dividir(res, rb)})
-            c.tabela_html(tab, cols, altura_max=430, linha_total=total)
+            c.tabela_html(tab, cols, altura_max=456, linha_total=total)
     with linha[1], card("dre_custos"):
         c.titulo_card("Composição dos custos diretos", "Participação de cada tipo de custo, por empresa")
         if cus.empty:
@@ -109,3 +109,14 @@ def render(ctx: Contexto) -> None:
                 + " · ".join(f"{e} = {ctx.nome_empresa(e)}" for e in sorted(cc["ID_Empresa"])) + "</p>",
                 unsafe_allow_html=True,
             )
+        if not dre_ct.empty:
+            # Resultado e margem por empresa (soma dos contratos de cada empresa)
+            emp = dre_ct.merge(ctx.con[["ID_Contrato", "ID_Empresa"]], on="ID_Contrato", how="left")
+            emp = emp.groupby("ID_Empresa", as_index=False)[["Receita_Bruta", "Resultado_Operacional"]].sum()
+            emp["Margem_Operacional"] = emp["Resultado_Operacional"] / emp["Receita_Bruta"].replace(0, float("nan"))
+            st.markdown('<p class="dl-card-titulo dl-subtitulo-interno">Resultado por empresa</p>', unsafe_allow_html=True)
+            c.tabela_html(emp, [
+                {"campo": "ID_Empresa", "rotulo": "Empresa"},
+                {"campo": "Resultado_Operacional", "rotulo": "Resultado", "tipo": "moeda_curta"},
+                {"campo": "Margem_Operacional", "rotulo": "Margem op.", "tipo": "margem"},
+            ])

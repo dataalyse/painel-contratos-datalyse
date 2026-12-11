@@ -56,7 +56,7 @@ As medidas básicas estão em `05_POWER_BI.md`. As medidas extras usadas aqui es
 | ⑤ | Ranking de contratos por faturamento | Gráfico de barras agrupadas, ordenado | Eixo `dContratos[ID_Contrato]`; valor `[Receita Bruta]`; **cor das barras: fx → Regras** em `[Margem Operacional %]` |
 | ⑥ | Saldo x % executado | Gráfico de barras 100% empilhadas | Eixo `dContratos[ID_Contrato]`; valores `[Executado Contrato]` e `[Saldo Contratual]` |
 | ⑦ | Tabela de contratos | Tabela | `ID_Contrato`, `Numero_Contrato`, `Orgao_Contratante`, `ID_Empresa`, `Esfera`, `Fim_Vigencia`, `Valor_Global_Atualizado`, `Faturado_2026`, `Saldo_Contratual`, `Perc_Executado` (**barras de dados**), `[Margem Operacional %]` (**ícones** por regra), `Status_Contrato` (**ícones**) |
-| ⑧ | Linha do tempo de vencimentos | Tabela, Top 5 | `ID_Contrato`, `Orgao_Contratante`, `Fim_Vigencia`, `Dias_Para_Fim_Vigencia`; filtro `Dias_Para_Fim_Vigencia >= 0`; Top 5 pelo menor valor de `Dias_Para_Fim_Vigencia` |
+| ⑧ | Linha do tempo de vencimentos | Tabela, Top 6 | `ID_Contrato`, `Orgao_Contratante`, `Fim_Vigencia`, `Dias_Para_Fim_Vigencia`; filtro `Dias_Para_Fim_Vigencia >= 0`; Top 6 pelo menor valor de `Dias_Para_Fim_Vigencia` |
 
 ## Página 3 · Recebimentos
 
@@ -69,7 +69,7 @@ As medidas básicas estão em `05_POWER_BI.md`. As medidas extras usadas aqui es
 | ⑤ | Aging do valor em aberto | Gráfico de colunas agrupadas | Eixo `fMedicoes[Faixa_Aging]` (ordenado por OrdemAging, sem "Recebido"); valor `[A Receber]`; cores fixas por faixa |
 | ⑥ | Prazo médio por esfera | Gráfico de colunas agrupadas + **linha constante** (painel Análise) | Eixo `dContratos[Esfera]`; valor `[Prazo Médio Receb.]`; linha constante = 14 (10 dias úteis) |
 | ⑦ | Em aberto por órgão | **Matriz** | Linhas `dContratos[Orgao_Contratante]`; colunas `fMedicoes[Faixa_Aging]`; valor `[A Receber]`; **formatação condicional → cor da tela de fundo** (escala de cor) |
-| ⑧ | Notas atrasadas | Tabela | `Numero_NF`, `ID_Contrato`, `Orgao_Contratante`, `Data_Vencimento`, `Dias_de_Atraso`, `Saldo_a_Receber`; filtro `Status_Recebimento = "Atrasado"`; ordenar por dias (desc.) |
+| ⑧ | Notas atrasadas | Tabela | `Numero_NF`, `ID_Contrato`, `Orgao_Contratante`, `Data_Vencimento`, `Dias_de_Atraso`, `Saldo_a_Receber`; filtro `Status_Recebimento = "Atrasado"`; ordenar por dias (desc.); todas as notas, com rolagem, na altura da matriz ao lado |
 
 ## Página 4 · DRE gerencial
 
@@ -83,6 +83,7 @@ As medidas básicas estão em `05_POWER_BI.md`. As medidas extras usadas aqui es
 | ⑥ | Margem operacional por mês | Gráfico de linhas + **2 linhas constantes** (15% e 25%) | Eixo `dCalendario[Mes_Ano]`; valor `[Margem Operacional %]` |
 | ⑦ | DRE por contrato | **Matriz** | Linhas `dContratos[ID_Contrato]`; valores `[Receita Bruta]`, `[Deduções]`, `[Receita Líquida]`, `[Custos Diretos]`, `[Lucro Bruto]`, `[Despesas Admin]`, `[Resultado Operacional]`, `[Margem Operacional %]` (ícones/cor por regra); subtotal = total do grupo |
 | ⑧ | Composição dos custos | Gráfico de barras 100% empilhadas | Eixo `dEmpresas[ID_Empresa]`; valores `SUM(Custo_Pessoal)`, `SUM(Encargos_Trabalhistas)`, `SUM(Custos_Operacionais)`, `SUM(Subcontratacao)` |
+| ⑧b | Resultado por empresa (abaixo da composição) | Tabela | `dEmpresas[ID_Empresa]`, `[Resultado Operacional]`, `[Margem Operacional %]` com ícone pela faixa de margem |
 
 ## Página 5 · Glosas e retenções
 
@@ -96,6 +97,7 @@ As medidas básicas estão em `05_POWER_BI.md`. As medidas extras usadas aqui es
 | ⑥ | Retenções por tipo | Gráfico de barras agrupadas | Eixo `TiposRetencao[Tipo]`; valor `[Retenção por Tipo]` |
 | ⑦ | Glosas por contrato | Gráfico de barras agrupadas, ordenado | Eixo `dContratos[ID_Contrato]`; valor `[Glosas]`; filtro do visual `[Glosas] > 0` |
 | ⑧ | Retenções por esfera | Tabela com total | `dContratos[Esfera]`, `[Receita Bruta]`, `[Retenções]`, `DIVIDE([Retenções],[Receita Bruta])` |
+| ⑧b | Retenções por mês (abaixo da tabela por esfera) | Gráfico de colunas agrupadas | Eixo `dCalendario[Mes_Ano]`; valores `[Retenções]`; cor neutra `#9C98B8` |
 
 ## Medidas extras (além das de `05_POWER_BI.md`)
 

@@ -92,3 +92,8 @@ def render(ctx: Contexto) -> None:
                 f'só com cessão de mão de obra.</p>',
                 unsafe_allow_html=True,
             )
+    with linha[1], card("gr_ret_mes"):
+        c.titulo_card("Retenções por mês", "Total retido na fonte em cada competência")
+        rm = med.groupby("Competencia")["Total_Retencoes"].sum().reindex(ctx.meses, fill_value=0.0)
+        rm = rm.rename("Retido").rename_axis("Competencia").reset_index()
+        grafico(g.retencoes_por_mes(rm if len(med) else None), "gr_ret_mes")

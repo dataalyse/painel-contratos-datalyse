@@ -95,8 +95,7 @@ def render(ctx: Contexto) -> None:
             c.tabela_html(mtz, cols, altura_max=380, linha_total=total)
     with linha[1], card("rc_atrasadas"):
         n = len(atr_df)
-        c.titulo_card("Notas atrasadas", f"{n} nota{'s' if n != 1 else ''} vencida{'s' if n != 1 else ''} · as 5 mais antigas" if n > 5
-                      else "Ordenadas pelos dias de atraso")
+        c.titulo_card("Notas atrasadas", f"{n} nota{'s' if n != 1 else ''} vencida{'s' if n != 1 else ''} · da mais antiga para a mais recente")
         if atr_df.empty:
             c.lista_atencao([], vazio="Nenhuma nota atrasada para os filtros selecionados.")
         else:
@@ -110,7 +109,5 @@ def render(ctx: Contexto) -> None:
                 {"campo": "Dias_de_Atraso", "rotulo": "Dias", "tipo": "dias"},
                 {"campo": "Saldo_a_Receber", "rotulo": "Valor", "tipo": "moeda"},
             ]
-            c.tabela_html(tab.head(5), cols)
-            if n > 5:
-                with st.expander(f"Ver todas as {n} notas atrasadas"):
-                    c.tabela_html(tab, cols, altura_max=320)
+            # Todas as notas, com rolagem: a tabela ocupa a altura do cartão ao lado (Em aberto por órgão)
+            c.tabela_html(tab, cols, altura_max=380)

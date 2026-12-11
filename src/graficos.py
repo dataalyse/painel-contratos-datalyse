@@ -98,7 +98,7 @@ def destino_faturamento(partes: dict[str, float]) -> go.Figure | None:
             customdata=[[c.fmt_moeda(valor), c.fmt_pct(pct)]],
             hovertemplate=f"<b>{nome}</b><br>%{{customdata[0]}}<br>%{{customdata[1]}} do medido<extra></extra>",
         )
-    _base(fig, 92, legenda=False)
+    _base(fig, 124, legenda=False)
     fig.update_layout(barmode="stack", barcornerradius=0, bargap=0.08, margin=dict(l=0, r=0, t=4, b=4))
     fig.update_xaxes(visible=False, range=[0, 1])
     fig.update_yaxes(visible=False, showgrid=False)
@@ -127,7 +127,7 @@ def faturamento_por_empresa(df: pd.DataFrame) -> go.Figure | None:
         hovertemplate="<b>%{customdata[0][0]}</b><br>Faturado: %{customdata[0][1]}<br>"
                       "%{customdata[0][2]} do total<extra></extra>",
     ))
-    _base(fig, 230, legenda=True)
+    _base(fig, 300, legenda=True)
     fig.update_layout(
         margin=dict(l=8, r=8, t=8, b=8),
         legend=dict(orientation="v", x=0.52, xanchor="left", y=0.5, yanchor="middle",
@@ -388,6 +388,23 @@ def retencoes_por_tipo(df: pd.DataFrame) -> go.Figure | None:
     _base(fig, 270, legenda=False)
     fig.update_xaxes(visible=False, range=[0, df["Valor"].max() * 1.5])
     fig.update_yaxes(showgrid=False, tickfont=dict(size=12, color=c.NAVY))
+    return fig
+
+
+def retencoes_por_mes(df: pd.DataFrame, altura: int = 256) -> go.Figure | None:
+    # Power BI: Gráfico de colunas agrupadas | eixo: dCalendario[Mes_Ano] | valores: [Retenções]
+    if df is None or df.empty or not df["Retido"].sum():
+        return None
+    x = [c.fmt_mes(d) for d in df["Competencia"]]
+    fig = go.Figure(go.Bar(
+        x=x, y=df["Retido"], marker_color=c.NEUTRO,
+        customdata=[c.fmt_moeda(v) for v in df["Retido"]],
+        hovertemplate="<b>%{x}</b><br>Retido: %{customdata}<extra></extra>",
+    ))
+    marcas, rotulos = _eixo_moeda_curto(df["Retido"])
+    _base(fig, altura, legenda=False)
+    fig.update_layout(yaxis=dict(tickvals=marcas, ticktext=rotulos, range=[0, marcas[-1] * 1.02]))
+    fig.update_xaxes(tickangle=-45)  # cartão estreito: meses inclinados para não encavalar
     return fig
 
 

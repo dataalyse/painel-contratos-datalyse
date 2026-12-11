@@ -83,11 +83,11 @@ def render(ctx: Contexto) -> None:
         ], altura_max=430)
     with linha[1], card("ct_vencimentos"):
         c.titulo_card("Linha do tempo de vencimentos", "Próximos fins de vigência, do mais próximo ao mais distante")
-        prox = con[con["Dias_Para_Fim_Vigencia"] >= 0].sort_values("Dias_Para_Fim_Vigencia").head(5)
+        prox = con[con["Dias_Para_Fim_Vigencia"] >= 0].sort_values("Dias_Para_Fim_Vigencia").head(6)
         c.lista_atencao([{
             "cor": c.CORES_STATUS_CONTRATO[r["Status_Contrato"]],
             "titulo": f"{r['ID_Contrato']} – {r['Orgao_Contratante']}",
             "detalhe": f"Fim em {c.fmt_data(r['Fim_Vigencia'])} · {r['Gestor_Interno']}",
             "valor": f"{r['Dias_Para_Fim_Vigencia']} dias",
             "valor_sub": r["Status_Contrato"] if r["Status_Contrato"] != "Vigente" else "",
-        } for _, r in prox.iterrows()], vazio="Nenhum contrato vigente para os filtros selecionados.")
+        } for _, r in prox.iterrows()], vazio="Nenhum contrato vigente para os filtros selecionados.", limite=6)
