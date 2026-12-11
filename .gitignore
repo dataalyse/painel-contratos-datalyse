@@ -1,0 +1,16 @@
+# Ambiente e caches do Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Saídas geradas (python -m src.dados --exportar saida/)
+saida/
+
+# Configurações locais
+.streamlit/secrets.toml
+.claude/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
