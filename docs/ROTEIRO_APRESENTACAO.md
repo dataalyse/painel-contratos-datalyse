@@ -45,7 +45,7 @@ Os números são da base de demonstração (fictícia), com data-base 30/11/2026
 
 ▶ Aponte **Para onde vai o faturamento**.
 
-💬 *"Esta barra mostra, de cada R$ 100 medidos, quanto fica pelo caminho em glosas e retenções, quanto já entrou e quanto ainda falta receber."*
+💬 *"Esta cascata parte do valor medido, **R$ 40,8 milhões**, e mostra o que fica pelo caminho: R$ 403 mil de glosas e R$ 7,5 milhões de retenções na fonte. O que sobra se divide entre o que já entrou no caixa, **R$ 24,6 milhões**, e o que ainda falta receber, **R$ 8,3 milhões**."*
 
 ▶ Aponte **Precisa de atenção**, no canto de baixo à direita.
 
@@ -79,7 +79,7 @@ Os números são da base de demonstração (fictícia), com data-base 30/11/2026
 
 💬 *"Há **R$ 8,3 milhões a receber**. O prazo médio, da emissão da nota até o dinheiro entrar, é de **58,5 dias**, e o contrato prevê 10 dias úteis depois do atesto."*
 
-💬 *"Tem um ponto que costuma passar despercebido: **R$ 5 milhões estão parados esperando o atesto do órgão**. Enquanto o órgão não atesta, o prazo de pagamento nem começa a contar."*
+💬 *"Tem um ponto que costuma passar despercebido: **R$ 4,1 milhões (líquidos) estão parados esperando o atesto do órgão**. Enquanto o órgão não atesta, o prazo de pagamento nem começa a contar."*
 
 ▶ Aponte o gráfico **Aging do valor em aberto**.
 
@@ -198,7 +198,7 @@ Responda conforme a sua proposta comercial. *(Combine esse ponto antes da reuni�
 | A receber | R$ 8,3 mi |
 | Atrasado | R$ 2,6 mi em 19 notas |
 | Maior atraso | 96 dias · NF 3370 · CT09 · DETRAN I · R$ 260 mil |
-| Aguardando atesto | R$ 5,0 mi em 29 notas |
+| Aguardando atesto | R$ 4,1 mi (líquido) em 29 notas |
 | Prazo médio de recebimento | 58,5 dias |
 | Margem operacional do grupo | 20,3% (R$ 8,2 mi) |
 | Contrato no prejuízo | CT16 · Autarquia Federal C · −R$ 179 mil · margem −15% · vence em 31/01/2027 |

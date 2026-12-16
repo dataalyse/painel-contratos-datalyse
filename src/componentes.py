@@ -275,6 +275,12 @@ table.dl-tabela tr.total td {{ background: {ROXO_CLARO} !important; font-weight:
 .dl-atencao .vl {{ font-family: 'Sora', sans-serif; font-weight: 700; font-size: 13px; color: {NAVY}; white-space: nowrap; text-align: right; }}
 .dl-atencao .vl small {{ display: block; font-family: 'Inter'; font-weight: 600; font-size: 11px; }}
 
+.dl-legenda-lista {{ list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 18px; }}
+.dl-legenda-lista li {{ display: flex; gap: 10px; align-items: flex-start; }}
+.dl-legenda-lista .dot {{ flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; margin-top: 4px; }}
+.dl-legenda-lista .nome {{ font-size: 14px; font-weight: 600; color: {NAVY}; line-height: 1.35; }}
+.dl-legenda-lista .num {{ font-size: 14px; color: {TEXTO_2}; line-height: 1.4; }}
+.dl-legenda-lista .num b {{ color: {NAVY}; font-weight: 700; }}
 .dl-legenda-valores {{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: 12px; color: {TEXTO_2}; margin-top: 4px; }}
 .dl-legenda-valores b {{ color: {NAVY}; font-weight: 600; }}
 
@@ -413,6 +419,16 @@ def card_kpi(rotulo: str, valor: str, contexto: str = "", tipo: str = "normal", 
 # ---------------------------------------------------------------------------
 # Lista "Precisa de atenção"
 # ---------------------------------------------------------------------------
+def legenda_lista(itens: list[dict]) -> None:
+    """Legenda em lista: bolinha da cor, nome e, embaixo, valor e % em negrito. itens: cor, nome, valor, pct."""
+    linhas = "".join(
+        f'<li><span class="dot" style="background:{it["cor"]}"></span><div>'
+        f'<div class="nome">{esc(it["nome"])}</div>'
+        f'<div class="num"><b>{esc(it["valor"])}</b> · <b>{esc(it["pct"])}</b></div></div></li>'
+        for it in itens)
+    st.markdown(f'<ul class="dl-legenda-lista">{linhas}</ul>', unsafe_allow_html=True)
+
+
 def lista_atencao(itens: list[dict], vazio: str = "Nada pendente para os filtros selecionados.",
                   limite: int = 5) -> None:
     """itens: dicts com cor, titulo, detalhe, valor e (opcional) valor_sub."""

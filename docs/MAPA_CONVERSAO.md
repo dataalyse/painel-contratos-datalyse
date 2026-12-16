@@ -41,8 +41,8 @@ As medidas básicas estão em `05_POWER_BI.md`. As medidas extras usadas aqui es
 | ③ | KPI Margem operacional | Cartão (novo) | `[Margem Operacional %]`; referência: `[Resultado Operacional]`; cor por regra (<10% / 10–20% / >20%) |
 | ④ | KPI Atrasado | Cartão (novo) com barra de destaque | `[Atrasado]`; referência: `[Notas Atrasadas]`, `DIVIDE([Atrasado],[A Receber])` |
 | ⑤ | Faturado x Recebido por mês | Gráfico de linhas e colunas agrupadas | Eixo `dCalendario[Mes_Ano]`; colunas `[Receita Bruta]` (roxo) e `[Recebido]` (verde-azulado); linha `[% Recebido Acumulado]` |
-| ⑥ | Para onde vai o faturamento | Gráfico de barras 100% empilhadas | Valores `[Glosas]`, `[Retenções]`, `[Recebido]`, `[A Receber]` (somam o `[Valor Medido]`) + cartão de várias linhas com os valores |
-| ⑦ | Faturamento por empresa | Gráfico de pizza | Legenda `dEmpresas[Empresa]`; valores `[Receita Bruta]`; rótulos de detalhe "Percentual do total" dentro da fatia; legenda à direita; cor fixa por empresa (3 fatias) |
+| ⑥ | Para onde vai o faturamento | Gráfico de cascata | Categoria: tabela auxiliar **Destino** (`Ordem`, `Etapa`: Valor medido · (−) Glosas · (−) Retenções na fonte · Recebido · A receber); valor `[Destino Valor]` (abaixo); Valor medido, Recebido e A receber como **total**, Glosas e Retenções como **redução**. A cascata nativa só tem 3 cores (aumento, redução, total): para uma cor por etapa (navy, rosa, cinza, verde, âmbar), monte com colunas empilhadas e uma série de base invisível. Rótulos de dados em valor curto; valores completos na dica de ferramenta |
+| ⑦ | Faturamento por empresa | Gráfico de rosca | Legenda `dEmpresas[Empresa]` à direita; valores `[Receita Bruta]`; raio interno ≈ 62%; rótulos de detalhe "Percentual do total"; cor fixa por empresa (3 fatias). No centro: cartão `[Receita Bruta]` (fonte Sora, negrito) com a legenda "faturado", sobreposto ao meio da rosca, porque o visual nativo não tem texto central |
 | ⑧ | Precisa de atenção | Tabela com filtro Top N | (a) `dContratos[Orgao_Contratante]`, `[Atrasado]`, `[Maior Atraso Dias]`, filtro Top 3 por `[Atrasado]`; (b) contratos com `Status_Contrato = "Vence em até 90 dias"` |
 
 ## Página 2 · Contratos
@@ -64,7 +64,7 @@ As medidas básicas estão em `05_POWER_BI.md`. As medidas extras usadas aqui es
 |---|---|---|---|
 | ③ | KPI A receber | Cartão (novo) | `[A Receber]`; referência: `DIVIDE([A Receber],[Líquido a Receber])`, `[Notas em Aberto]` |
 | ③ | KPI Prazo médio de recebimento | Cartão (novo) | `[Prazo Médio Receb.]` |
-| ③ | KPI Aguardando atesto | Cartão (novo) | `[Faturado sem Atesto]`; referência: nº de notas |
+| ③ | KPI Aguardando atesto | Cartão (novo) | `[Aguardando Atesto]` (líquido, mesma base do aging); referência: nº de notas |
 | ④ | KPI Atrasado | Cartão (novo), vermelho-rosado | `[Atrasado]`; referência: `[Notas Atrasadas]`, `[Maior Atraso Dias]` |
 | ⑤ | Aging do valor em aberto | Gráfico de colunas agrupadas | Eixo `fMedicoes[Faixa_Aging]` (ordenado por OrdemAging, sem "Recebido"); valor `[A Receber]`; cores fixas por faixa |
 | ⑥ | Prazo médio por esfera | Gráfico de colunas agrupadas + **linha constante** (painel Análise) | Eixo `dContratos[Esfera]`; valor `[Prazo Médio Receb.]`; linha constante = 14 (10 dias úteis) |
@@ -121,8 +121,15 @@ RETURN DIVIDE ( _atual - _ant, _ant )
 Notas Atrasadas      = CALCULATE ( COUNTROWS ( fMedicoes ), fMedicoes[Status_Recebimento] = "Atrasado" )
 Notas em Aberto      = CALCULATE ( COUNTROWS ( fMedicoes ), fMedicoes[Status_Recebimento] <> "Recebido" )
 Maior Atraso Dias    = MAX ( fMedicoes[Dias_de_Atraso] )
-Faturado sem Atesto  = CALCULATE ( [Receita Bruta], fMedicoes[Status_Recebimento] = "Aguardando atesto" )
+Aguardando Atesto    = CALCULATE ( [A Receber], fMedicoes[Status_Recebimento] = "Aguardando atesto" )  -- líquido, igual à coluna do aging
 Conta Vinculada      = SUM ( fMedicoes[Ret_Conta_Vinculada] )
+Destino Valor        =  -- cascata "Para onde vai o faturamento" (tabela auxiliar Destino)
+    SWITCH ( SELECTEDVALUE ( Destino[Etapa] ),
+        "Valor medido", [Valor Medido],
+        "(−) Glosas", - [Glosas],
+        "(−) Retenções na fonte", - [Retenções],
+        "Recebido", [Recebido],
+        "A receber", [A Receber] )
 % do Faturado        = DIVIDE ( [Receita Bruta], CALCULATE ( [Receita Bruta], ALLSELECTED ( dEmpresas ) ) )
 
 Contratos Ativos     = CALCULATE ( COUNTROWS ( dContratos ), dContratos[Status_Contrato] <> "Encerrado" )

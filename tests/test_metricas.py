@@ -139,3 +139,11 @@ def test_ajustes_da_apresentacao(med, cus, aliq):
     assert dre.loc["CT16", "Resultado_Operacional"] == pytest.approx(-179_118.31, abs=TOL)
     assert dre.loc["CT16", "Lucro_Bruto"] < 0
     assert sorted(dre.index[dre["Resultado_Operacional"] < 0]) == ["CT07", "CT16"]
+
+
+def test_aguardando_atesto_igual_ao_aging(med):
+    """O KPI "Aguardando atesto" e a coluna "Aguardando atesto" do aging usam a mesma base (líquido)."""
+    aberto = med[med["Status_Recebimento"] != "Recebido"]
+    coluna_aging = aberto.groupby("Faixa_Aging")["Saldo_a_Receber"].sum()["Aguardando atesto"]
+    assert m.aguardando_atesto(med) == pytest.approx(coluna_aging, abs=TOL)
+    assert m.aguardando_atesto(med) == pytest.approx(4_111_357.07, abs=TOL)

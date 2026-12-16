@@ -70,6 +70,12 @@ def atrasado(med: pd.DataFrame) -> float:
     return a_receber(med[med["Status_Recebimento"] == "Atrasado"])
 
 
+def aguardando_atesto(med: pd.DataFrame) -> float:
+    """Aguardando Atesto = CALCULATE([A Receber], fMedicoes[Status_Recebimento] = "Aguardando atesto")
+    (líquido, a mesma base da coluna "Aguardando atesto" do aging)"""
+    return a_receber(med[med["Status_Recebimento"] == "Aguardando atesto"])
+
+
 def perc_recebido(med: pd.DataFrame) -> float:
     """% Recebido = DIVIDE([Recebido], [Líquido a Receber])"""
     return dividir(recebido(med), liquido_a_receber(med))

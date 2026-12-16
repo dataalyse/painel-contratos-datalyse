@@ -47,9 +47,9 @@ def render(ctx: Contexto) -> None:
         c.card_kpi("Prazo médio de recebimento", c.fmt_dias(prazo, 1),
                    f"Da emissão da NF ao crédito · {len(recebidas)} notas recebidas")
     with k[2]:
-        val = float(sem_atesto["Valor_Faturado"].sum())
+        val = m.aguardando_atesto(med)
         c.card_kpi("Aguardando atesto", c.fmt_moeda_curta(val),
-                   f"Faturado em <b>{len(sem_atesto)} notas</b> ainda sem atesto do órgão", dica=c.fmt_moeda(val))
+                   f"Líquido de <b>{len(sem_atesto)} notas</b> ainda sem atesto do órgão", dica=c.fmt_moeda(val))
     with k[3]:
         maior = int(atr_df["Dias_de_Atraso"].max()) if len(atr_df) else 0
         c.card_kpi("Atrasado", c.fmt_moeda_curta(atr),

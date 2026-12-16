@@ -89,24 +89,13 @@ def render(ctx: Contexto) -> None:
     linha = st.columns([7, 5], gap="small")
     with linha[0], card("vg_mensal"):
         c.titulo_card("Faturado x Recebido por mês",
-                      "Por competência · a linha mostra quanto do líquido já entrou no caixa, acumulado")
+                      "Por competência · nos meses mais recentes o recebido é menor porque as notas ainda estão dentro do prazo de pagamento")
         grafico(g.faturado_x_recebido_mes(mensal if len(med) else None), "vg_mensal")
     with linha[1], card("vg_destino"):
-        c.titulo_card("Para onde vai o faturamento", "Cada R$ 100 medidos: o que fica no caminho e o que já entrou")
-        medido = m.valor_medido(med)
-        partes = {"Glosas": m.glosas(med), "Retenções": m.retencoes(med), "Recebido": rec, "A receber": m.a_receber(med)}
-        fig = g.destino_faturamento(partes) if medido else None
-        grafico(fig, "vg_destino")
-        if fig is not None:
-            itens = [("Valor medido", medido, c.NAVY), ("Faturado (medido − glosas)", fat, c.ROXO),
-                     ("Glosas", partes["Glosas"], c.VERMELHO), ("Retenções na fonte", partes["Retenções"], c.NEUTRO),
-                     ("Recebido", rec, c.VERDE), ("A receber", partes["A receber"], c.AMBAR)]
-            st.markdown(
-                '<div class="dl-legenda-valores">' + "".join(
-                    f'<div><span class="dot" style="background:{cor}"></span>{nome}<br><b>{c.fmt_moeda(v)}</b></div>'
-                    for nome, v, cor in itens) + "</div>",
-                unsafe_allow_html=True,
-            )
+        c.titulo_card("Para onde vai o faturamento", "Do valor medido ao que já entrou no caixa")
+        destino = {"Medido": m.valor_medido(med), "Glosas": m.glosas(med), "Retencoes": m.retencoes(med),
+                   "Recebido": rec, "AReceber": m.a_receber(med)}
+        grafico(g.destino_faturamento(destino), "vg_destino")
 
     # ⑦ ⑧ — base do Z
     linha = st.columns([7, 5], gap="small")
@@ -115,7 +104,19 @@ def render(ctx: Contexto) -> None:
         emp = med.merge(ctx.con[["ID_Contrato", "ID_Empresa"]], on="ID_Contrato").groupby("ID_Empresa", as_index=False)["Valor_Faturado"].sum()
         emp = emp.rename(columns={"Valor_Faturado": "Faturado"})
         emp["Rotulo"] = [f"{e} · {ctx.nome_empresa(e)}" for e in emp["ID_Empresa"]]
-        grafico(g.faturamento_por_empresa(emp), "vg_empresa")
+        fig = g.faturamento_por_empresa(emp)
+        if fig is None:
+            c.sem_dados()
+        else:
+            rosca, legenda = st.columns([1, 1.15], gap="small", vertical_alignment="center")
+            with rosca:
+                grafico(fig, "vg_empresa")
+            with legenda:
+                total = emp["Faturado"].sum()
+                c.legenda_lista([{
+                    "cor": c.CORES_EMPRESA.get(r["ID_Empresa"], c.ROXO), "nome": r["Rotulo"],
+                    "valor": c.fmt_moeda_curta(r["Faturado"]), "pct": c.fmt_pct(m.dividir(r["Faturado"], total)),
+                } for _, r in emp.sort_values("Faturado", ascending=False).iterrows()])
     with linha[1], card("vg_atencao"):
         c.titulo_card("Precisa de atenção", "Maiores atrasos por contrato e contratos que vencem em até 90 dias")
         c.lista_atencao(itens_atencao(ctx))

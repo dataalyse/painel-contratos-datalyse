@@ -80,61 +80,72 @@ def faturado_x_recebido_mes(df: pd.DataFrame) -> go.Figure | None:
     return fig
 
 
-def destino_faturamento(partes: dict[str, float]) -> go.Figure | None:
-    # Power BI: Gráfico de barras 100% empilhadas | valores: [Glosas], [Retenções], [Recebido], [A Receber]
-    #           (somam o [Valor Medido])
-    total = sum(partes.values())
-    if not total:
+def destino_faturamento(v: dict[str, float], altura: int = 268) -> go.Figure | None:
+    # Power BI: Gráfico de cascata | categoria: tabela auxiliar "Destino" (Ordem, Etapa)
+    #           | valores: SWITCH(Etapa, [Valor Medido], -[Glosas], -[Retenções], [Recebido], [A Receber])
+    #           | Valor medido, Recebido e A receber marcados como "total"; Glosas e Retenções como redução
+    #           (no Power BI as cores são por tipo: total / redução. Para uma cor por etapa,
+    #            use colunas empilhadas com uma série invisível de base)
+    medido = v.get("Medido", 0)
+    if not medido:
         return None
-    cores = {"Glosas": c.VERMELHO, "Retenções": c.NEUTRO, "Recebido": c.VERDE, "A receber": c.AMBAR}
+    glosas, ret = v["Glosas"], v["Retencoes"]
+    etapas = [  # (rótulo, valor exibido, base da barra, altura da barra, cor)
+        ("Valor medido", medido, 0, medido, c.NAVY),
+        ("(−) Glosas", -glosas, medido - glosas, glosas, c.VERMELHO),
+        ("(−) Retenções<br>na fonte", -ret, medido - glosas - ret, ret, c.NEUTRO),
+        ("Recebido", v["Recebido"], 0, v["Recebido"], c.VERDE),
+        ("A receber", v["AReceber"], 0, v["AReceber"], c.AMBAR),
+    ]
     fig = go.Figure()
-    for nome, valor in partes.items():
-        pct = valor / total
-        fig.add_bar(
-            name=nome, y=["Valor medido"], x=[pct], orientation="h", marker_color=cores[nome],
-            marker_line=dict(color="white", width=2),
-            text=[c.fmt_pct(pct, 0) if pct >= 0.04 else ""], textposition="inside", insidetextanchor="middle",
-            textfont=dict(color="white" if nome != "A receber" else c.NAVY, size=12, family=FONTE),
-            customdata=[[c.fmt_moeda(valor), c.fmt_pct(pct)]],
-            hovertemplate=f"<b>{nome}</b><br>%{{customdata[0]}}<br>%{{customdata[1]}} do medido<extra></extra>",
-        )
-    _base(fig, 124, legenda=False)
-    fig.update_layout(barmode="stack", barcornerradius=0, bargap=0.08, margin=dict(l=0, r=0, t=4, b=4))
-    fig.update_xaxes(visible=False, range=[0, 1])
-    fig.update_yaxes(visible=False, showgrid=False)
+    for rotulo, valor, base, alt, cor in etapas:
+        # Uma série por etapa, para cada barra ter a sua cor (a cascata do Plotly só tem 3 cores)
+        reducao = valor < 0
+        fig.add_trace(go.Waterfall(
+            x=[rotulo], y=[valor if reducao else alt], base=base + alt if reducao else 0,
+            measure=["relative"], orientation="v",
+            increasing=dict(marker=dict(color=cor)), decreasing=dict(marker=dict(color=cor)),
+            text=[c.fmt_moeda_curta(valor).replace("-", "−")], textposition="outside", cliponaxis=False,
+            textfont=dict(color=c.NAVY, size=12), constraintext="none",
+            customdata=[[c.fmt_moeda(abs(valor)), c.fmt_pct(abs(valor) / medido)]],
+            hovertemplate=f"<b>{rotulo.replace('<br>', ' ')}</b><br>%{{customdata[0][0]}}"
+                          "<br>%{customdata[0][1]} do valor medido<extra></extra>",
+            connector=dict(visible=False), showlegend=False,
+        ))
+    marcas, rotulos = _eixo_moeda_curto([medido])
+    _base(fig, altura, legenda=False)
+    fig.update_layout(waterfallmode="overlay", waterfallgap=0.3, margin=dict(l=8, r=8, t=24, b=8))
+    fig.update_xaxes(tickfont=dict(size=11, color=c.TEXTO_2))
+    fig.update_yaxes(tickvals=marcas, ticktext=rotulos, range=[0, medido * 1.12])
     return fig
 
 
-def faturamento_por_empresa(df: pd.DataFrame) -> go.Figure | None:
-    # Power BI: Gráfico de pizza | legenda: dEmpresas[Empresa] | valores: [Receita Bruta]
-    #           | cores fixas por empresa | rótulos de detalhe: "Percentual do total"
-    #           (3 empresas = 3 fatias, dentro do limite de 4 fatias para pizza)
+def faturamento_por_empresa(df: pd.DataFrame, altura: int = 300) -> go.Figure | None:
+    # Power BI: Gráfico de rosca | legenda: dEmpresas[Empresa] (à direita) | valores: [Receita Bruta]
+    #           | cores fixas por empresa | raio interno ≈ 62% | rótulos de detalhe: "Percentual do total"
+    #           | centro: cartão com [Receita Bruta] sobreposto ao meio da rosca (o visual nativo não tem texto central)
+    #           (3 empresas = 3 fatias, dentro do limite de 4 fatias)
     if df is None or df.empty or not df["Faturado"].sum():
         return None
     df = df.sort_values("Faturado", ascending=False)
     total = df["Faturado"].sum()
     pcts = [v / total for v in df["Faturado"]]
     fig = go.Figure(go.Pie(
-        labels=[f"{r}<br><span style='color:{c.TEXTO_2}'>{c.fmt_moeda_curta(v)} · {c.fmt_pct(p)}</span>"
-                for r, v, p in zip(df["Rotulo"], df["Faturado"], pcts)],
-        values=df["Faturado"], sort=False, direction="clockwise", rotation=90,
-        domain=dict(x=[0.0, 0.46], y=[0, 1]),
+        labels=list(df["Rotulo"]), values=df["Faturado"], hole=0.62, sort=False, direction="clockwise", rotation=90,
         marker=dict(colors=[c.CORES_EMPRESA.get(e, c.ROXO) for e in df["ID_Empresa"]],
                     line=dict(color="white", width=3)),
         text=[c.fmt_pct(p) for p in pcts], textinfo="text", textposition="inside",
-        insidetextorientation="horizontal", textfont=dict(family=FONTE, size=13, color="white"),
+        insidetextorientation="horizontal", textfont=dict(family=FONTE, size=12, color="white"),
         customdata=[[r, c.fmt_moeda(v), c.fmt_pct(p)] for r, v, p in zip(df["Rotulo"], df["Faturado"], pcts)],
         hovertemplate="<b>%{customdata[0][0]}</b><br>Faturado: %{customdata[0][1]}<br>"
                       "%{customdata[0][2]} do total<extra></extra>",
     ))
-    _base(fig, 300, legenda=True)
-    fig.update_layout(
-        margin=dict(l=8, r=8, t=8, b=8),
-        legend=dict(orientation="v", x=0.52, xanchor="left", y=0.5, yanchor="middle",
-                    font=dict(size=12, color=c.NAVY), itemclick=False, itemdoubleclick=False,
-                    tracegroupgap=10),
-        uniformtext=dict(minsize=10, mode="hide"),
-    )
+    fig.add_annotation(x=0.5, y=0.53, xref="paper", yref="paper", showarrow=False, text=c.fmt_moeda_curta(total),
+                       font=dict(family="Sora, sans-serif", size=24, weight=800, color=c.NAVY))
+    fig.add_annotation(x=0.5, y=0.41, xref="paper", yref="paper", showarrow=False, text="faturado",
+                       font=dict(family=FONTE, size=12, color=c.TEXTO_2))
+    _base(fig, altura, legenda=False)
+    fig.update_layout(margin=dict(l=4, r=4, t=4, b=4), uniformtext=dict(minsize=10, mode="hide"))
     return fig
 
 
