@@ -14,6 +14,7 @@ PAGINAS = ["Visão geral", "Contratos", "Recebimentos", "DRE gerencial", "Glosas
 CENARIOS = {
     "sem filtros": {},
     "um contrato": {"f_contrato": ["CT07"]},
+    "contrato no prejuízo": {"f_contrato": ["CT16"]},
     "só Municipal": {"f_esfera": ["Municipal"]},
     "um gestor": {"f_gestor": ["Carlos Lima"]},
     "período curto": {"f_periodo": ("nov/26", "nov/26")},
@@ -62,6 +63,6 @@ def test_visao_geral_sem_filtros_bate_com_os_totais():
     textos = " ".join(m.value for m in at.markdown)
     assert "R$ 40,4 mi" in textos      # Faturado 40.439.823,27
     assert "R$ 24,6 mi" in textos      # Recebido 24.642.178,60
-    assert "20,6%" in textos           # Margem operacional
+    assert "20,3%" in textos           # Margem operacional
     assert "R$ 2,6 mi" in textos       # Atrasado 2.601.528,74
     assert "19 notas" in textos

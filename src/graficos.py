@@ -278,10 +278,18 @@ def cascata_dre(v: dict[str, float]) -> go.Figure | None:
         totals=dict(marker=dict(color=c.ROXO)),
         connector=dict(line=dict(color=c.BORDA, width=1)),
     ))
+    # Contrato no prejuízo: lucro bruto e resultado podem ficar abaixo de zero
+    minimo = min(0.0, v["Lucro_Bruto"], v["Resultado_Operacional"])
     marcas, rotulos = _eixo_moeda_curto([rb])
+    if minimo < 0:
+        passo = marcas[1] if len(marcas) > 1 else rb
+        negativas = [-i * passo for i in range(1, int(-minimo // passo) + 2)]
+        marcas = sorted(negativas) + marcas
+        rotulos = [c.fmt_moeda_curta(m) if m else "0" for m in marcas]
     _base(fig, 270, legenda=False)
     fig.update_layout(margin=dict(l=8, r=8, t=24, b=8))
-    fig.update_yaxes(tickvals=marcas, ticktext=rotulos, range=[0, rb * 1.12])
+    fig.update_yaxes(tickvals=marcas, ticktext=rotulos, range=[minimo * 1.6 if minimo < 0 else 0, rb * 1.12],
+                     zeroline=minimo < 0, zerolinecolor=c.BORDA, zerolinewidth=1)
     return fig
 
 

@@ -65,18 +65,18 @@ def test_medidas_de_medicoes(med, funcao, esperado):
 def test_dre(med, cus, aliq):
     assert m.deducoes(med, aliq) == pytest.approx(3_498_044.71, abs=TOL)
     assert m.receita_liquida(med, aliq) == pytest.approx(36_941_778.56, abs=TOL)
-    assert m.custos_diretos(cus) == pytest.approx(25_931_156.70, abs=TOL)
-    assert m.lucro_bruto(med, cus, aliq) == pytest.approx(11_010_621.86, abs=TOL)
+    assert m.custos_diretos(cus) == pytest.approx(26_072_806.70, abs=TOL)
+    assert m.lucro_bruto(med, cus, aliq) == pytest.approx(10_868_971.86, abs=TOL)
     assert m.despesas_admin(cus) == pytest.approx(2_661_077.34, abs=TOL)
-    assert m.resultado_operacional(med, cus, aliq) == pytest.approx(8_349_544.52, abs=TOL)
-    assert round(m.margem_bruta(med, cus, aliq) * 100, 1) == 27.2
-    assert round(m.margem_operacional(med, cus, aliq) * 100, 1) == 20.6
+    assert m.resultado_operacional(med, cus, aliq) == pytest.approx(8_207_894.52, abs=TOL)
+    assert round(m.margem_bruta(med, cus, aliq) * 100, 1) == 26.9
+    assert round(m.margem_operacional(med, cus, aliq) * 100, 1) == 20.3
 
 
 def test_dre_por_contrato_soma_o_total(med, cus, aliq):
     dre = m.dre_por(med, cus, "ID_Contrato", aliq)
     assert len(dre) == 21
-    assert dre["Resultado_Operacional"].sum() == pytest.approx(8_349_544.52, abs=TOL)
+    assert dre["Resultado_Operacional"].sum() == pytest.approx(8_207_894.52, abs=TOL)
 
 
 def test_prazo_medio(med):
@@ -126,3 +126,16 @@ def test_exportacao_csv(modelo, tmp_path):
     lido = pd.read_csv(tmp_path / "fMedicoes.csv", sep=";", decimal=",", encoding="utf-8-sig")
     assert len(lido) == 228
     assert lido["Valor_Faturado"].sum() == pytest.approx(40_439_823.27, abs=TOL)
+
+
+def test_ajustes_da_apresentacao(med, cus, aliq):
+    """Base ajustada em 16/12/2026: CT16 no prejuízo e uma nota com mais de 90 dias de atraso."""
+    aging = med.loc[med["Status_Recebimento"] == "Atrasado", "Faixa_Aging"].value_counts()
+    assert aging.get("+90 dias") == 1
+    assert aging.get("61–90 dias") == 1
+    nota = med.set_index("ID_Medicao").loc["MD0095"]
+    assert nota["Dias_de_Atraso"] == 96
+    dre = m.dre_por(med, cus, "ID_Contrato", aliq).set_index("ID_Contrato")
+    assert dre.loc["CT16", "Resultado_Operacional"] == pytest.approx(-179_118.31, abs=TOL)
+    assert dre.loc["CT16", "Lucro_Bruto"] < 0
+    assert sorted(dre.index[dre["Resultado_Operacional"] < 0]) == ["CT07", "CT16"]

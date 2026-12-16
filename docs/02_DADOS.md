@@ -91,13 +91,20 @@ Use estes valores em `tests/test_metricas.py`.
 | Atrasado | 2.601.528,74 |
 | Deduções | 3.498.044,71 |
 | Receita Líquida | 36.941.778,56 |
-| Custos Diretos | 25.931.156,70 |
-| Lucro Bruto | 11.010.621,86 (Margem Bruta 27,2%) |
+| Custos Diretos | 26.072.806,70 |
+| Lucro Bruto | 10.868.971,86 (Margem Bruta 26,9%) |
 | Despesas Admin | 2.661.077,34 |
-| Resultado Operacional | 8.349.544,52 (Margem Operacional 20,6%) |
+| Resultado Operacional | 8.207.894,52 (Margem Operacional 20,3%) |
 | Prazo Médio de Recebimento | 58,5 dias |
 | Status (nº de medições) | Recebido 167 · Aguardando atesto 29 · Atrasado 19 · A vencer 13 |
 | Status dos contratos | Vigente 18 · Vence em até 90 dias 3 (CT09, CT16, CT18) |
+| Aging das notas atrasadas (nº) | 1–30 dias 13 · 31–60 dias 4 · 61–90 dias 1 · +90 dias 1 (MD0095, CT09, 96 dias) |
+| Contratos com resultado negativo | CT16 (−179.118,31, margem −15,0%) · CT07 (−19.635,56, margem −1,3%) |
+
+### Ajustes na base para a apresentação (16/12/2026)
+Feitos de propósito, para a demonstração ter um contrato no prejuízo e uma nota com mais de 90 dias de atraso:
+- **CT16 (Autarquia Federal C):** `Subcontratacao` de jun a nov/2026 (CU0168 a CU0173) aumentou R$ 141.650,00 no total. O contrato passou a ter prejuízo de R$ 179 mil (margem operacional −15%), com lucro bruto também negativo.
+- **MD0095 (CT09, competência jul/2026):** `Data_Atesto_Liquidacao` passou de 04/09/2026 para 12/08/2026. A nota vence em 26/08/2026 e fica com 96 dias de atraso (faixa +90 dias). O valor atrasado total não muda.
 
 ## Exportação para o Power BI
 Crie `python -m src.dados --exportar saida/`, que grava `dEmpresas.csv`, `dContratos.csv`, `fMedicoes.csv`, `fCustos.csv`, `fAditivos.csv` e `dCalendario.csv` já tratados (UTF-8 com BOM, separador `;`, decimal `,`).
