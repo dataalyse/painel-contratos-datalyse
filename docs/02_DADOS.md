@@ -86,17 +86,17 @@ Use estes valores em `tests/test_metricas.py`.
 | Receita Bruta (Faturado) | 40.439.823,27 |
 | Retenções | 7.474.040,17 |
 | Líquido a Receber | 32.965.783,10 |
-| Recebido | 24.642.178,60 |
-| A Receber | 8.323.604,50 |
-| Atrasado | 2.601.528,74 |
+| Recebido | 24.389.285,38 |
+| A Receber | 8.576.497,72 |
+| Atrasado | 2.854.421,96 |
 | Deduções | 3.498.044,71 |
 | Receita Líquida | 36.941.778,56 |
 | Custos Diretos | 25.931.156,70 |
 | Lucro Bruto | 11.010.621,86 (Margem Bruta 27,2%) |
 | Despesas Admin | 2.661.077,34 |
 | Resultado Operacional | 8.349.544,52 (Margem Operacional 20,6%) |
-| Prazo Médio de Recebimento | 58,5 dias |
-| Status (nº de medições) | Recebido 167 · Aguardando atesto 29 · Atrasado 19 · A vencer 13 |
+| Prazo Médio de Recebimento | 58,2 dias |
+| Status (nº de medições) | Recebido 165 · Aguardando atesto 29 · Atrasado 21 · A vencer 13 |
 | Status dos contratos | Vigente 18 · Vence em até 90 dias 3 (CT09, CT16, CT18) |
 
 ## Exportação para o Power BI

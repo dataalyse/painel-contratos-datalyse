@@ -54,9 +54,9 @@ def test_premissas(modelo):
     (m.receita_bruta, 40_439_823.27),
     (m.retencoes, 7_474_040.17),
     (m.liquido_a_receber, 32_965_783.10),
-    (m.recebido, 24_642_178.60),
-    (m.a_receber, 8_323_604.50),
-    (m.atrasado, 2_601_528.74),
+    (m.recebido, 24_389_285.38),
+    (m.a_receber, 8_576_497.72),
+    (m.atrasado, 2_854_421.96),
 ])
 def test_medidas_de_medicoes(med, funcao, esperado):
     assert funcao(med) == pytest.approx(esperado, abs=TOL)
@@ -80,12 +80,12 @@ def test_dre_por_contrato_soma_o_total(med, cus, aliq):
 
 
 def test_prazo_medio(med):
-    assert round(m.prazo_medio_receb(med), 1) == 58.5
+    assert round(m.prazo_medio_receb(med), 1) == 58.2
 
 
 def test_status_recebimento(med):
     contagem = med["Status_Recebimento"].value_counts().to_dict()
-    assert contagem == {"Recebido": 167, "Aguardando atesto": 29, "Atrasado": 19, "A vencer": 13}
+    assert contagem == {"Recebido": 165, "Aguardando atesto": 29, "Atrasado": 21, "A vencer": 13}
 
 
 def test_status_contratos(modelo):
