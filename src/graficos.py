@@ -185,6 +185,8 @@ def ranking_contratos(df: pd.DataFrame) -> go.Figure | None:
 def progresso_contratos(df: pd.DataFrame) -> go.Figure | None:
     # Power BI: Gráfico de barras 100% empilhadas | eixo: dContratos[ID_Contrato]
     #           | valores: Executado = Faturado_Ate_2025 + Faturado_2026 ; [Saldo Contratual]
+    #           | % executado à direita de cada barra: rótulos de dados da série Executado, tamanho 11, negrito
+    #             (ou um gráfico de barras agrupadas com [% Executado Ponderado] ao lado, alinhado pelo contrato)
     if df is None or df.empty:
         return None
     df = df.sort_values("Perc_Executado", ascending=True).copy()
@@ -193,8 +195,6 @@ def progresso_contratos(df: pd.DataFrame) -> go.Figure | None:
     fig = go.Figure()
     fig.add_bar(name="Executado", y=df["ID_Contrato"], x=exec_, orientation="h", marker_color=c.ROXO,
                 marker_line=dict(color="white", width=1),
-                text=[c.fmt_pct(v, 0) for v in exec_], textposition="inside", insidetextanchor="end",
-                textfont=dict(color="white", size=10),
                 customdata=list(zip(df["Orgao_Contratante"], [c.fmt_pct(v) for v in exec_],
                                     [c.fmt_moeda(v) for v in df["Saldo_Contratual"]])),
                 hovertemplate="<b>%{y}</b> · %{customdata[0]}<br>Executado: %{customdata[1]}"
@@ -205,9 +205,13 @@ def progresso_contratos(df: pd.DataFrame) -> go.Figure | None:
                                     [c.fmt_moeda(v) for v in df["Saldo_Contratual"]])),
                 hovertemplate="<b>%{y}</b> · %{customdata[0]}<br>Executado: %{customdata[1]}"
                               "<br>Saldo: %{customdata[2]}<extra></extra>")
+    # % executado à direita da barra, fora dela: legível mesmo com barras finas
+    fig.add_scatter(y=df["ID_Contrato"], x=[1.015] * len(df), mode="text", showlegend=False, hoverinfo="skip",
+                    text=[f"<b>{c.fmt_pct(v, 0)}</b>" for v in exec_], textposition="middle right",
+                    textfont=dict(color=c.NAVY, size=11, family=FONTE), cliponaxis=False)
     _base(fig, max(200, min(330, 22 * len(df) + 40)))
-    fig.update_layout(barmode="stack", barcornerradius=0, bargap=0.25)
-    fig.update_xaxes(range=[0, 1], tickformat=".0%", showgrid=True, gridcolor=GRADE)
+    fig.update_layout(barmode="stack", barcornerradius=0, bargap=0.18, margin=dict(l=8, r=8, t=30, b=8))
+    fig.update_xaxes(range=[0, 1.12], tickvals=[0, 0.2, 0.4, 0.6, 0.8, 1], tickformat=".0%", showgrid=True, gridcolor=GRADE)
     ids = list(df["ID_Contrato"])
     fig.update_yaxes(showgrid=False, tickfont=dict(size=10, color=c.NAVY), tickmode="array", tickvals=ids, ticktext=ids)
     return fig
@@ -238,22 +242,25 @@ def aging(df: pd.DataFrame) -> go.Figure | None:
 
 def prazo_por_esfera(df: pd.DataFrame, referencia: float, rotulo_ref: str) -> go.Figure | None:
     # Power BI: Gráfico de colunas agrupadas | eixo: dContratos[Esfera] | valores: [Prazo Médio Receb.]
-    #           | linha constante no painel Análise = prazo contratual
+    #           | linha constante no painel Análise = prazo contratual (rótulo da linha à esquerda, sem cobrir barras)
+    #           | cor por regra (formatação condicional): acima do prazo contratual = âmbar, dentro = verde
     if df is None or df.empty or df["Prazo"].isna().all():
         return None
     df = df.dropna(subset=["Prazo"])
+    # Prazo alto é ruim: âmbar (atenção) acima do prazo contratual, verde só se estiver dentro dele
+    cores = [c.AMBAR if v > referencia else c.VERDE for v in df["Prazo"]]
     fig = go.Figure(go.Bar(
-        x=df["Esfera"], y=df["Prazo"], marker_color=c.VERDE, width=0.55,
+        x=df["Esfera"], y=df["Prazo"], marker_color=cores, width=0.55, showlegend=False,
         text=[c.fmt_dias(v, 1) for v in df["Prazo"]], textposition="outside", cliponaxis=False,
         textfont=dict(color=c.NAVY, size=12),
         customdata=list(zip([c.fmt_dias(v, 1) for v in df["Prazo"]], df["Notas"].astype(int))),
         hovertemplate="<b>%{x}</b><br>Prazo médio: %{customdata[0]}<br>%{customdata[1]} notas recebidas<extra></extra>",
     ))
-    fig.add_hline(y=referencia, line=dict(color=c.NAVY, width=1.5, dash="dash"),
-                  annotation_text=rotulo_ref, annotation_position="bottom right",
-                  annotation_font=dict(size=11, color=c.NAVY), annotation_bgcolor="rgba(255,255,255,0.9)")
-    _base(fig, 270, legenda=False)
-    fig.update_layout(margin=dict(l=8, r=8, t=24, b=8))
+    fig.add_hline(y=referencia, line=dict(color=c.NAVY, width=1.5, dash="dash"))
+    # O nome da linha vai na legenda, em cima do gráfico, para não ficar sobre as barras
+    fig.add_scatter(x=[None], y=[None], mode="lines", name=rotulo_ref, line=dict(color=c.NAVY, width=1.5, dash="dash"))
+    _base(fig, 270, legenda=True)
+    fig.update_layout(margin=dict(l=8, r=8, t=30, b=8))
     fig.update_yaxes(ticksuffix=" d", range=[0, max(df["Prazo"].max(), referencia) * 1.2])
     return fig
 

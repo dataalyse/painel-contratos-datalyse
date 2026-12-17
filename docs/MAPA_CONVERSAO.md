@@ -54,7 +54,7 @@ As medidas básicas estão em `05_POWER_BI.md`. As medidas extras usadas aqui es
 | ③ | KPI % executado médio | Cartão (novo) | `[% Executado Ponderado]` |
 | ④ | KPI Vencem em até 90 dias | Cartão (novo), âmbar | `[Vencem em 90 dias]` |
 | ⑤ | Ranking de contratos por faturamento | Gráfico de barras agrupadas, ordenado | Eixo `dContratos[ID_Contrato]`; valor `[Receita Bruta]`; **cor das barras: fx → Regras** em `[Margem Operacional %]` |
-| ⑥ | Saldo x % executado | Gráfico de barras 100% empilhadas | Eixo `dContratos[ID_Contrato]`; valores `[Executado Contrato]` e `[Saldo Contratual]` |
+| ⑥ | Saldo x % executado | Gráfico de barras 100% empilhadas | Eixo `dContratos[ID_Contrato]`; valores `[Executado Contrato]` e `[Saldo Contratual]`; % executado à direita de cada barra, em negrito, tamanho 11 (rótulos de dados da série Executado) |
 | ⑦ | Tabela de contratos | Tabela | `ID_Contrato`, `Numero_Contrato`, `Orgao_Contratante`, `ID_Empresa`, `Esfera`, `Fim_Vigencia`, `Valor_Global_Atualizado`, `[Receita Bruta]` ("Fat. período": acompanha o filtro de período), `Saldo_Contratual`, `Perc_Executado` (**barras de dados**), `[Margem Operacional %]` (**ícones** por regra), `Status_Contrato` (**ícones**) |
 | ⑧ | Linha do tempo de vencimentos | Tabela, Top 6 | `ID_Contrato`, `Orgao_Contratante`, `Fim_Vigencia`, `Dias_Para_Fim_Vigencia`; filtro `Dias_Para_Fim_Vigencia >= 0`; Top 6 pelo menor valor de `Dias_Para_Fim_Vigencia` |
 
@@ -67,7 +67,7 @@ As medidas básicas estão em `05_POWER_BI.md`. As medidas extras usadas aqui es
 | ③ | KPI Aguardando atesto | Cartão (novo) | `[Aguardando Atesto]` (líquido, mesma base do aging); referência: nº de notas |
 | ④ | KPI Atrasado | Cartão (novo), vermelho-rosado | `[Atrasado]`; referência: `[Notas Atrasadas]`, `[Maior Atraso Dias]` |
 | ⑤ | Aging do valor em aberto | Gráfico de colunas agrupadas | Eixo `fMedicoes[Faixa_Aging]` (ordenado por OrdemAging, sem "Recebido"); valor `[A Receber]`; cores fixas por faixa |
-| ⑥ | Prazo médio por esfera | Gráfico de colunas agrupadas + **linha constante** (painel Análise) | Eixo `dContratos[Esfera]`; valor `[Prazo Médio Receb.]`; linha constante = 14 (10 dias úteis) |
+| ⑥ | Prazo médio por esfera | Gráfico de colunas agrupadas + **linha constante** (painel Análise) | Eixo `dContratos[Esfera]`; valor `[Prazo Médio Receb.]`; linha constante = 14 (10 dias úteis), com o rótulo à esquerda para não cobrir as barras; cor por regra: âmbar acima do prazo contratual, verde dentro dele |
 | ⑦ | Em aberto por órgão | **Matriz** | Linhas `dContratos[Orgao_Contratante]`; colunas `fMedicoes[Faixa_Aging]`; valor `[A Receber]`; **formatação condicional → cor da tela de fundo** (escala de cor) |
 | ⑧ | Notas atrasadas | Tabela | `Numero_NF`, `ID_Contrato`, `Orgao_Contratante`, `Data_Vencimento`, `Dias_de_Atraso`, `Saldo_a_Receber`; filtro `Status_Recebimento = "Atrasado"`; ordenar por dias (desc.); todas as notas, com rolagem, na altura da matriz ao lado |
 
