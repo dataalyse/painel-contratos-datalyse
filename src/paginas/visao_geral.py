@@ -61,8 +61,9 @@ def render(ctx: Contexto) -> None:
     fat = m.receita_bruta(med)
     rec = m.recebido(med)
     atr = m.atrasado(med)
-    res = m.resultado_operacional(med, cus, ctx.aliq)
-    mop = m.margem_operacional(med, cus, ctx.aliq)
+    # Margem: sem o filtro de status de recebimento (igual à página DRE)
+    res = m.resultado_operacional(ctx.med_dre, cus, ctx.aliq)
+    mop = m.margem_operacional(ctx.med_dre, cus, ctx.aliq)
     notas_atr = int((med["Status_Recebimento"] == "Atrasado").sum())
     mensal = _mensal(ctx)
 

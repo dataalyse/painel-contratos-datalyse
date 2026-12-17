@@ -16,7 +16,8 @@ LIMITE_MARGEM = 0.10
 
 
 def render(ctx: Contexto) -> None:
-    med, cus, aliq = ctx.med, ctx.cus, ctx.aliq
+    # A DRE ignora o filtro de status de recebimento: pago ou atrasado, a receita e o custo do contrato são os mesmos
+    med, cus, aliq = ctx.med_dre, ctx.cus, ctx.aliq
     rb = m.receita_bruta(med)
     lb = m.lucro_bruto(med, cus, aliq)
     res = m.resultado_operacional(med, cus, aliq)
@@ -54,7 +55,8 @@ def render(ctx: Contexto) -> None:
     # ⑤ ⑥
     linha = st.columns([7, 5], gap="small")
     with linha[0], card("dre_cascata"):
-        c.titulo_card("Cascata da DRE", f"Da receita bruta ao resultado operacional · {ctx.periodo_txt}")
+        aviso_status = " · o filtro de status de recebimento não se aplica à DRE" if ctx.med is not ctx.med_dre else ""
+        c.titulo_card("Cascata da DRE", f"Da receita bruta ao resultado operacional · {ctx.periodo_txt}{aviso_status}")
         grafico(g.cascata_dre(valores), "dre_cascata")
     with linha[1], card("dre_margem"):
         c.titulo_card("Margem operacional por mês", "Resultado ÷ receita bruta · faixa verde = meta de 15% a 25%")

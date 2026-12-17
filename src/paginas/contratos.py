@@ -22,10 +22,12 @@ def render(ctx: Contexto) -> None:
     n_venc = m.vencem_em_90_dias(con)
     ids_venc = list(con.loc[con["Status_Contrato"] == "Vence em até 90 dias"].sort_values("Dias_Para_Fim_Vigencia")["ID_Contrato"])
 
-    dre = m.dre_por(ctx.med, ctx.cus, "ID_Contrato", ctx.aliq) if len(ctx.med) else None
+    # DRE e faturado do período: sem o filtro de status de recebimento (não muda o resultado do contrato)
+    dre = m.dre_por(ctx.med_dre, ctx.cus, "ID_Contrato", ctx.aliq) if len(ctx.med_dre) else None
     base = con.copy()
     if dre is not None:
         base = base.merge(dre[["ID_Contrato", "Receita_Bruta", "Margem_Operacional"]], on="ID_Contrato", how="left")
+        base["Receita_Bruta"] = base["Receita_Bruta"].fillna(0.0)
     else:
         base["Receita_Bruta"] = 0.0
         base["Margem_Operacional"] = float("nan")
@@ -61,7 +63,8 @@ def render(ctx: Contexto) -> None:
     # ⑦ ⑧
     linha = st.columns([9, 3.2], gap="small")
     with linha[0], card("ct_tabela"):
-        c.titulo_card("Tabela de contratos", "Ordenada pelo fim da vigência · margem do período filtrado")
+        c.titulo_card("Tabela de contratos", "Ordenada pelo fim da vigência · faturado e margem do período filtrado"
+                      " · valor global, saldo e % executado são o acumulado do contrato")
         tab = base.sort_values("Fim_Vigencia").copy()
         tab["Empresa"] = tab["ID_Empresa"]
         curto = {"Vence em até 90 dias": "Vence ≤ 90 dias"}
@@ -75,7 +78,7 @@ def render(ctx: Contexto) -> None:
             {"campo": "Esfera", "rotulo": "Esfera"},
             {"campo": "Fim_Vigencia", "rotulo": "Fim vigência", "tipo": "data"},
             {"campo": "Valor_Global_Atualizado", "rotulo": "Valor global", "tipo": "moeda_curta"},
-            {"campo": "Faturado_2026", "rotulo": "Fat. 2026", "tipo": "moeda_curta"},
+            {"campo": "Receita_Bruta", "rotulo": "Fat. período", "tipo": "moeda_curta"},
             {"campo": "Saldo_Contratual", "rotulo": "Saldo", "tipo": "moeda_curta"},
             {"campo": "Perc_Executado", "rotulo": "% executado", "tipo": "barra_pct"},
             {"campo": "Margem_Operacional", "rotulo": "Margem op.", "tipo": "margem"},

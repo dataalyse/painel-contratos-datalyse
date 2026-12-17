@@ -55,7 +55,7 @@ As medidas básicas estão em `05_POWER_BI.md`. As medidas extras usadas aqui es
 | ④ | KPI Vencem em até 90 dias | Cartão (novo), âmbar | `[Vencem em 90 dias]` |
 | ⑤ | Ranking de contratos por faturamento | Gráfico de barras agrupadas, ordenado | Eixo `dContratos[ID_Contrato]`; valor `[Receita Bruta]`; **cor das barras: fx → Regras** em `[Margem Operacional %]` |
 | ⑥ | Saldo x % executado | Gráfico de barras 100% empilhadas | Eixo `dContratos[ID_Contrato]`; valores `[Executado Contrato]` e `[Saldo Contratual]` |
-| ⑦ | Tabela de contratos | Tabela | `ID_Contrato`, `Numero_Contrato`, `Orgao_Contratante`, `ID_Empresa`, `Esfera`, `Fim_Vigencia`, `Valor_Global_Atualizado`, `Faturado_2026`, `Saldo_Contratual`, `Perc_Executado` (**barras de dados**), `[Margem Operacional %]` (**ícones** por regra), `Status_Contrato` (**ícones**) |
+| ⑦ | Tabela de contratos | Tabela | `ID_Contrato`, `Numero_Contrato`, `Orgao_Contratante`, `ID_Empresa`, `Esfera`, `Fim_Vigencia`, `Valor_Global_Atualizado`, `[Receita Bruta]` ("Fat. período": acompanha o filtro de período), `Saldo_Contratual`, `Perc_Executado` (**barras de dados**), `[Margem Operacional %]` (**ícones** por regra), `Status_Contrato` (**ícones**) |
 | ⑧ | Linha do tempo de vencimentos | Tabela, Top 6 | `ID_Contrato`, `Orgao_Contratante`, `Fim_Vigencia`, `Dias_Para_Fim_Vigencia`; filtro `Dias_Para_Fim_Vigencia >= 0`; Top 6 pelo menor valor de `Dias_Para_Fim_Vigencia` |
 
 ## Página 3 · Recebimentos
@@ -100,6 +100,13 @@ As medidas básicas estão em `05_POWER_BI.md`. As medidas extras usadas aqui es
 | ⑧b | Retenções por mês (abaixo da tabela por esfera) | Gráfico de colunas agrupadas | Eixo `dCalendario[Mes_Ano]`; valores `[Retenções]`; cor neutra `#9C98B8` |
 
 ## Medidas extras (além das de `05_POWER_BI.md`)
+
+**Filtro de status de recebimento e a DRE.** O status (recebido, atrasado...) filtra as notas, mas não muda o resultado do contrato.
+No painel, a DRE, as margens e o "Fat. período" da tabela de contratos ignoram esse filtro. No Power BI, faça o mesmo nas medidas
+de receita usadas na DRE, por exemplo:
+`Receita Bruta DRE = CALCULATE ( [Receita Bruta], REMOVEFILTERS ( fMedicoes[Status_Recebimento] ) )`,
+e use `[Receita Bruta DRE]` em Deduções, Receita Líquida, Lucro Bruto, Resultado e Margens.
+Na página DRE, o subtítulo da cascata avisa quando o filtro de status está ativo.
 
 ```DAX
 % Recebido Acumulado =

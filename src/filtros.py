@@ -33,6 +33,10 @@ class Contexto:
     con: pd.DataFrame
     med: pd.DataFrame
     cus: pd.DataFrame
+    # fMedicoes sem o filtro de status de recebimento: base da DRE e das margens.
+    # Status (pago, atrasado...) não muda o resultado do contrato; no Power BI as medidas da DRE
+    # usam REMOVEFILTERS ( fMedicoes[Status_Recebimento] ).
+    med_dre: pd.DataFrame
     emp: pd.DataFrame
     premissas: dict
     inicio: pd.Timestamp
@@ -116,10 +120,30 @@ def _resetar_periodo(modelo: dict) -> None:
     st.session_state["_v_periodo"] = st.session_state.get("_v_periodo", 0) + 1
 
 
+# Filtros dentro do popover "Mais filtros". O navegador guarda o último valor desses widgets enquanto o
+# popover está fechado e o reenviava ao trocar de página, o que trazia de volta um filtro já limpo.
+# Por isso eles usam uma key com versão (igual ao período): limpar ou remover um chip troca a versão,
+# e o widget nasce de novo a partir do estado oficial (f_status, f_modalidade, f_cessao).
+FILTROS_EXTRAS = ("f_status", "f_modalidade", "f_cessao")
+
+
+def _chave_extra(chave: str) -> str:
+    return f"w_{chave}_{st.session_state.get('_v_extras', 0)}"
+
+
+def _sincronizar_extra(chave: str) -> None:
+    st.session_state[chave] = list(st.session_state.get(_chave_extra(chave)) or [])
+
+
+def _resetar_extras() -> None:
+    st.session_state["_v_extras"] = st.session_state.get("_v_extras", 0) + 1
+
+
 def limpar(modelo: dict) -> None:
     for chave, valor in _padroes(modelo).items():
         st.session_state[chave] = valor
     _resetar_periodo(modelo)
+    _resetar_extras()
 
 
 def _remover(chave: str, valor, modelo: dict) -> None:
@@ -127,6 +151,8 @@ def _remover(chave: str, valor, modelo: dict) -> None:
         _resetar_periodo(modelo)
     else:
         st.session_state[chave] = [v for v in st.session_state.get(chave, []) if v != valor]
+        if chave in FILTROS_EXTRAS:
+            _resetar_extras()
 
 
 def filtros_ativos(modelo: dict) -> list[tuple[str, object, str]]:
@@ -180,13 +206,17 @@ def barra_filtros(modelo: dict) -> None:
                            placeholder="Todos")
 
         with cols[6]:
-            extras = sum(bool(st.session_state.get(k)) for k in ("f_status", "f_modalidade", "f_cessao"))
+            extras = sum(bool(st.session_state.get(k)) for k in FILTROS_EXTRAS)
             with st.popover(f"Mais filtros{f' ({extras})' if extras else ''}", width="stretch"):
                 st.multiselect("Status de recebimento", options=["Recebido", "A vencer", "Atrasado", "Aguardando atesto"],
-                               key="f_status", placeholder="Todos")
-                st.multiselect("Modalidade", options=sorted(con["Modalidade"].unique()), key="f_modalidade",
-                               placeholder="Todas")
-                st.pills("Cessão de mão de obra", options=["Sim", "Não"], selection_mode="multi", key="f_cessao")
+                               key=_chave_extra("f_status"), default=st.session_state.get("f_status") or [],
+                               on_change=_sincronizar_extra, args=("f_status",), placeholder="Todos")
+                st.multiselect("Modalidade", options=sorted(con["Modalidade"].unique()),
+                               key=_chave_extra("f_modalidade"), default=st.session_state.get("f_modalidade") or [],
+                               on_change=_sincronizar_extra, args=("f_modalidade",), placeholder="Todas")
+                st.pills("Cessão de mão de obra", options=["Sim", "Não"], selection_mode="multi",
+                         key=_chave_extra("f_cessao"), default=st.session_state.get("f_cessao") or [],
+                         on_change=_sincronizar_extra, args=("f_cessao",))
         with cols[7]:
             st.button("Limpar filtros", key="limpar_filtros", on_click=limpar, args=(modelo,),
                       disabled=not ativos, width="stretch", type="primary" if ativos else "secondary")
@@ -214,11 +244,12 @@ def aplicar(modelo: dict) -> Contexto:
 
     med = modelo["fMedicoes"]
     med_f = med[med["ID_Contrato"].isin(ids) & med["Competencia"].between(ini, fim)]
+    med_dre = med_f
     if ss.get("f_status"):
         med_f = med_f[med_f["Status_Recebimento"].isin(ss["f_status"])]
     cus = modelo["fCustos"]
     cus_f = cus[cus["ID_Contrato"].isin(ids) & cus["Competencia"].between(ini, fim)]
 
     meses = [m for m in _meses_disponiveis(modelo) if ini <= m <= fim]
-    return Contexto(modelo=modelo, con=con_f, med=med_f, cus=cus_f, emp=modelo["dEmpresas"],
+    return Contexto(modelo=modelo, con=con_f, med=med_f, cus=cus_f, med_dre=med_dre, emp=modelo["dEmpresas"],
                     premissas=modelo["premissas"], inicio=ini, fim=fim, meses=meses)
