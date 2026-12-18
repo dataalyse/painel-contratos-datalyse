@@ -128,8 +128,8 @@ def test_exportacao_csv(modelo, tmp_path):
     assert lido["Valor_Faturado"].sum() == pytest.approx(40_439_823.27, abs=TOL)
 
 
-def test_ajustes_da_apresentacao(med, cus, aliq):
-    """Base ajustada em 16/12/2026: CT16 no prejuízo e uma nota com mais de 90 dias de atraso."""
+def test_aging_e_contratos_negativos(med, cus, aliq):
+    """Confere a nota com mais de 90 dias de atraso e os contratos com resultado negativo (docs/02_DADOS.md)."""
     aging = med.loc[med["Status_Recebimento"] == "Atrasado", "Faixa_Aging"].value_counts()
     assert aging.get("+90 dias") == 1
     assert aging.get("61–90 dias") == 1

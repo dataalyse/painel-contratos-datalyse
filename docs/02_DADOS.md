@@ -101,10 +101,5 @@ Use estes valores em `tests/test_metricas.py`.
 | Aging das notas atrasadas (nº) | 1–30 dias 13 · 31–60 dias 4 · 61–90 dias 1 · +90 dias 1 (MD0095, CT09, 96 dias) |
 | Contratos com resultado negativo | CT16 (−179.118,31, margem −15,0%) · CT07 (−19.635,56, margem −1,3%) |
 
-### Ajustes na base para a apresentação (16/12/2026)
-Feitos de propósito, para a demonstração ter um contrato no prejuízo e uma nota com mais de 90 dias de atraso:
-- **CT16 (Autarquia Federal C):** `Subcontratacao` de jun a nov/2026 (CU0168 a CU0173) aumentou R$ 141.650,00 no total. O contrato passou a ter prejuízo de R$ 179 mil (margem operacional −15%), com lucro bruto também negativo.
-- **MD0095 (CT09, competência jul/2026):** `Data_Atesto_Liquidacao` passou de 04/09/2026 para 12/08/2026. A nota vence em 26/08/2026 e fica com 96 dias de atraso (faixa +90 dias). O valor atrasado total não muda.
-
 ## Exportação para o Power BI
 Crie `python -m src.dados --exportar saida/`, que grava `dEmpresas.csv`, `dContratos.csv`, `fMedicoes.csv`, `fCustos.csv`, `fAditivos.csv` e `dCalendario.csv` já tratados (UTF-8 com BOM, separador `;`, decimal `,`).
